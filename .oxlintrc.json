@@ -12,5 +12,5 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": ["src/keychain.jxa.js"]
+  "ignorePatterns": ["dist", "src/keychain.jxa.js"]
 }

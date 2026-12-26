@@ -44,7 +44,7 @@ skills/2password/SKILL.md   the agent skill we ship; keep it in sync with the CL
 test/sandbox.ts             runs the real CLI against fake executables (Linux/macOS)
 ```
 
-Source files are executed directly by Node's native TypeScript stripping: every relative import uses a `.ts` extension and only erasable TypeScript syntax is allowed (`tsconfig.json` enforces both).
+Source files are executed directly by Node's native TypeScript stripping during development: every relative import uses a `.ts` extension and only erasable TypeScript syntax is allowed (`tsconfig.json` enforces both). `pnpm run build` compiles `src/` to `dist/` (and copies `keychain.jxa.js`/`credential.win.ps1`); `dist/` is committed so GitHub installs work without lifecycle scripts and `bin/2password` runs the compiled JS.
 
 ## Invariants
 

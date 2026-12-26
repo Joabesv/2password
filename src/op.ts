@@ -1,6 +1,6 @@
 import { Context, Effect, Schema, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
-import { accessSync, constants, statSync } from "node:fs"
+import { accessSync, constants, existsSync, statSync } from "node:fs"
 import { delimiter, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -175,6 +175,12 @@ export const json = <S extends Schema.Constraint>(schema: S, args: ReadonlyArray
     ),
   )
 
+const withoutTokenPath = () => {
+  const sourceCandidate = fileURLToPath(new URL("./without-token.ts", import.meta.url))
+  if (existsSync(sourceCandidate)) return sourceCandidate
+  return fileURLToPath(new URL("./without-token.js", import.meta.url))
+}
+
 // Runs `op <args> -- command` attached to this terminal and returns the child's exit code.
 // Secrets resolve inside op; the service-account token is removed from the child's environment.
 export const exec = Effect.fn("exec")(
@@ -183,7 +189,7 @@ export const exec = Effect.fn("exec")(
     const child = authentication.OP_SERVICE_ACCOUNT_TOKEN
       ? windows
         ? // No `env -u` on Windows: a Node helper drops the token, then runs the command.
-          [process.execPath, fileURLToPath(new URL("./without-token.ts", import.meta.url)), ...command]
+          [process.execPath, withoutTokenPath(), ...command]
         : ["env", "-u", "OP_SERVICE_ACCOUNT_TOKEN", ...command]
       : command
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner

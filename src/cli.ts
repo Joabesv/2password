@@ -1,16 +1,16 @@
-import { BunServices } from "@effect/platform-bun"
+import { NodeServices } from "@effect/platform-node"
 import { Console, Effect, Option } from "effect"
 import { Argument, Command, Flag } from "effect/cli"
 import packageJson from "../package.json" with { type: "json" }
-import { decodeTrailingArguments, normalizeTrailingArguments } from "./arguments.js"
-import { Auth } from "./auth.js"
-import { Create } from "./create.js"
-import { Discover } from "./discover.js"
-import { Doctor } from "./doctor.js"
-import { Env, parseAssignment } from "./env.js"
-import { Op } from "./op.js"
-import { Password } from "./password.js"
-import { ServiceAccount } from "./service-account.js"
+import { decodeTrailingArguments, normalizeTrailingArguments } from "./arguments.ts"
+import { Auth } from "./auth.ts"
+import { Create } from "./create.ts"
+import { Discover } from "./discover.ts"
+import { Doctor } from "./doctor.ts"
+import { Env, parseAssignment } from "./env.ts"
+import { Op } from "./op.ts"
+import { Password } from "./password.ts"
+import { ServiceAccount } from "./service-account.ts"
 
 const print = (value: unknown) => Console.log(JSON.stringify(value, null, 2))
 const fail = (message: string) => Effect.fail(Op.fail(message))
@@ -228,7 +228,7 @@ const root = Command.make("2password").pipe(
 export const program = Command.runWith(root, { version: packageJson.version })(
   normalizeTrailingArguments(process.argv.slice(2)),
 ).pipe(
-  Effect.provide(BunServices.layer),
+  Effect.provide(NodeServices.layer),
   Effect.catchTag("Failure", (error) =>
     Console.error(`2password: ${error.message}`).pipe(
       Effect.andThen(

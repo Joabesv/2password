@@ -1,7 +1,7 @@
 import { Config, Effect, FileSystem, Option, Path, Redacted, Schema, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
 import { fileURLToPath } from "node:url"
-import { Op } from "./op.js"
+import { Op } from "./op.ts"
 
 const { fail } = Op
 
@@ -179,4 +179,4 @@ export const visibleVaults = Effect.fn("Auth.visibleVaults")(function* (token: R
   return vaults.map(({ id, name }) => ({ id, name }))
 })
 
-export * as Auth from "./auth.js"
+export * as Auth from "./auth.ts"

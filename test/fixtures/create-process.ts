@@ -1,5 +1,7 @@
-import { normalize } from "./platform.js"
+import { normalize } from "./platform.ts"
 import { appendFileSync, fstatSync, readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 // Fictional inputs only. No fixture ever reads the system clipboard or invokes op.
 export const credential = 'fictional-only-"credential"-\\-line\nsecond-line'
@@ -9,7 +11,9 @@ export const title = "Example API Key"
 export const notes = "Fixture operational context"
 export const url = "https://example.invalid/api"
 
-if (import.meta.main) {
+const isMain = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+
+if (isMain) {
   const [command, ...args] = normalize(process.argv.slice(2))
   const scenario = process.env.TEST_SCENARIO
   const callsFile = process.env.TEST_CALLS

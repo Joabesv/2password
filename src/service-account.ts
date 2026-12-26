@@ -1,7 +1,7 @@
 import { Effect, Redacted, Schema } from "effect"
-import { Auth } from "./auth.js"
-import { Create } from "./create.js"
-import { Op } from "./op.js"
+import { Auth } from "./auth.ts"
+import { Create } from "./create.ts"
+import { Op } from "./op.ts"
 
 const manageUrl = "https://start.1password.com/developer-tools/active"
 const builtInVaults = ["personal", "private", "employee", "shared"]
@@ -192,4 +192,4 @@ export const recover = Effect.fn("ServiceAccount.recover")(function* (name: stri
 
 export const forget = Auth.forget
 
-export * as ServiceAccount from "./service-account.js"
+export * as ServiceAccount from "./service-account.ts"

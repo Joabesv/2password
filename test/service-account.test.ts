@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { bun, fixture as fakeFrom, sandbox } from "./sandbox.js"
+import { fixture as fakeFrom, node, sandbox } from "./sandbox.ts"
 
 const token = "ops_fictional_service_account_sentinel"
 const setupArgs = [
@@ -188,10 +188,10 @@ describe.skipIf(process.platform !== "darwin" && process.platform !== "win32")("
         "--desktop",
       ])
       assert.strictEqual(run.code, 7)
-      // Windows has no `env -u`; a Bun helper removes the token there.
+      // Windows has no `env -u`; a Node helper removes the token there.
       const withoutToken =
         process.platform === "win32"
-          ? [bun, join(import.meta.dirname, "..", "src", "without-token.ts")]
+          ? [node, join(import.meta.dirname, "..", "src", "without-token.ts")]
           : ["env", "-u", "OP_SERVICE_ACCOUNT_TOKEN"]
       assert.deepStrictEqual(run.op[0]?.args, ["run", "--", ...withoutToken, "example-cli", "--desktop"])
       await rm(f.settingsFile)

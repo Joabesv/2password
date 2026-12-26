@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { sandbox } from "./sandbox.js"
+import { sandbox } from "./sandbox.ts"
 
 // Records the references it was asked for, then runs the child with fictional values.
 const op = `#!/bin/sh

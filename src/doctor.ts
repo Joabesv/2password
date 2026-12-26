@@ -1,7 +1,7 @@
 import { Effect, Option, Schema } from "effect"
 import { ChildProcess } from "effect/process"
-import { Auth } from "./auth.js"
-import { Op } from "./op.js"
+import { Auth } from "./auth.ts"
+import { Op } from "./op.ts"
 
 const INSTALL_OP = "Install the 1Password CLI: https://developer.1password.com/docs/cli/get-started/"
 const ENABLE_INTEGRATION =
@@ -46,7 +46,7 @@ export const doctor = (version: string) =>
     return {
       "2password": version,
       platform: `${process.platform}-${process.arch}`,
-      bun: Bun.version,
+      node: process.version,
       op: opVersion ?? null,
       accounts: accounts ?? null,
       auth,
@@ -54,4 +54,4 @@ export const doctor = (version: string) =>
     }
   })
 
-export * as Doctor from "./doctor.js"
+export * as Doctor from "./doctor.ts"

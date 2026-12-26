@@ -1,4 +1,5 @@
-import { normalize } from "./platform.js"
+import { normalize } from "./platform.ts"
+import { readStdinText } from "./read-stdin.ts"
 import { appendFileSync, existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -44,7 +45,7 @@ if (command === "osascript") {
     process.exit(0)
   }
   if (operation === "add") {
-    const input = await Bun.stdin.text()
+    const input = await readStdinText()
     if (input !== token || existsSync(keychain)) fail()
     record({ command: "private-keychain-input-verified" })
     if (scenario !== "keychain-write-failure") writeFileSync(keychain, token)
@@ -91,7 +92,7 @@ if (args[0] === "item" && args[1] === "list") {
 }
 if (args[0] === "item" && args[1] === "create") {
   if (scenario === "backup-failure") fail()
-  const item = JSON.parse(await Bun.stdin.text())
+  const item = JSON.parse(await readStdinText())
   const serviceWrite = option("--vault") === "Automation"
   if (item.category !== "API_CREDENTIAL") fail()
   if (serviceWrite) {

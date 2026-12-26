@@ -1,4 +1,5 @@
-import { normalize } from "./platform.js"
+import { readStdinText } from "./read-stdin.ts"
+import { normalize } from "./platform.ts"
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 
 const secret = "FICTIONAL-PASSWORD-ONLY\n"
@@ -30,7 +31,7 @@ const item = {
   ...(scenario === "passkey" ? { passkeys: [{ credentialId: "FICTIONAL-PASSKEY" }] } : {}),
 }
 if (args[1] === "edit") {
-  const template = await Bun.stdin.json()
+  const template = JSON.parse(await readStdinText())
   if (
     template.fields[0].value !== secret ||
     template.fields[1].value !== "example-user" ||

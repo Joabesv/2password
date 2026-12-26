@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest"
-import { sandbox } from "./sandbox.js"
+import { sandbox } from "./sandbox.ts"
 
 const op = `#!/bin/sh
 if [ "$1 $2" = "item list" ]; then

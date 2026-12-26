@@ -1,22 +1,24 @@
-# 2password
+# 2password (native Node.js fork)
 
 1Password for coding agents. Your agent finds, uses, and saves secrets without ever seeing them, and asks you to approve far less often.
 
+This fork of [`kitlangton/2password`](https://github.com/kitlangton/2password) runs on **Node.js 24+** (native TypeScript stripping and `@effect/platform-node`) instead of Bun.
+
 ## Install
 
-Requires [Bun](https://bun.sh) and the [1Password CLI](https://developer.1password.com/docs/cli/get-started/).
+Requires [Node.js](https://nodejs.org) 24+ and the [1Password CLI](https://developer.1password.com/docs/cli/get-started/).
 
 ```sh
-bun add -g 2password                  # the CLI
-bunx skills add kitlangton/2password  # teaches your agent to use it
+pnpm add -g github:Joabesv/2password   # the CLI (or: npm install -g github:Joabesv/2password)
+pnpm dlx skills add Joabesv/2password  # teaches your agent to use it
 ```
 
 ## Use
 
 ```sh
 2password find openai stripe        # returns op:// references, never values
-2password run --env "OPENAI_API_KEY=op://Personal/OpenAI API Key/credential" -- bun dev
-2password env run .env.tpl -- bun dev
+2password run --env "OPENAI_API_KEY=op://Personal/OpenAI API Key/credential" -- pnpm dev
+2password env run .env.tpl -- pnpm dev
 2password create api-credential --title "OpenAI API Key" --vault Personal --clipboard
 ```
 

@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect"
-import { Op } from "./op.js"
+import { Op } from "./op.ts"
 
 const Summary = Schema.Struct({
   id: Schema.String,
@@ -250,4 +250,4 @@ export const audit = Effect.fn("Discover.audit")(function* (scope: Scope = {}) {
   }
 })
 
-export * as Discover from "./discover.js"
+export * as Discover from "./discover.ts"

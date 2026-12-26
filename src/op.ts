@@ -1,5 +1,7 @@
 import { Context, Effect, Schema, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
+import { accessSync, constants, statSync } from "node:fs"
+import { delimiter, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 export class Failure extends Schema.TaggedError<Failure>()("Failure", { message: Schema.String }) {}
@@ -49,10 +51,30 @@ export const windows = process.platform === "win32"
 // Windows looks in the current directory before PATH, so a planted op.exe or
 // powershell.exe in an untrusted repository would run instead. Resolve through
 // PATH only, and fail closed (the spawn fails) when the program is missing.
-export const program = (name: string) => (windows ? (Bun.which(name) ?? `${name}-not-found-on-PATH`) : name)
+const findOnPath = (name: string): string | undefined => {
+  const pathValue = process.env.PATH ?? ""
+  const extensions = windows
+    ? (process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter((extension) => extension.length > 0)
+    : [""]
+  for (const directory of pathValue.split(delimiter)) {
+    if (directory.length === 0) continue
+    for (const extension of extensions) {
+      const candidate = join(directory, `${name}${extension}`)
+      try {
+        if (!statSync(candidate).isFile()) continue
+        accessSync(candidate, constants.X_OK)
+        return candidate
+      } catch {
+        continue
+      }
+    }
+  }
+  return undefined
+}
 
-// Windows has no pbpaste or cat. PowerShell writes the clipboard as UTF-8 without a trailing newline;
-// stdin is read in-process so no extra executable is needed.
+export const program = (name: string) => (windows ? (findOnPath(name) ?? `${name}-not-found-on-PATH`) : name)
+
+// Windows writes the clipboard as UTF-8 without a trailing newline.
 const clipboardCommand = () =>
   windows
     ? ChildProcess.make(
@@ -67,7 +89,17 @@ const clipboardCommand = () =>
       )
     : ChildProcess.make("pbpaste", [], { stdin: "ignore", stderr: "ignore" })
 
-const readStdin = (message: string) => Effect.tryPromise({ try: () => Bun.stdin.text(), catch: () => fail(message) })
+const readStdin = (message: string) =>
+  Effect.tryPromise({
+    try: async () => {
+      const chunks: Array<Buffer> = []
+      for await (const chunk of process.stdin) {
+        chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk)
+      }
+      return Buffer.concat(chunks).toString("utf8")
+    },
+    catch: () => fail(message),
+  })
 
 // Reads a secret from the clipboard or a pipe without displaying, echoing, or clearing it.
 export const privateInput = Effect.fn("privateInput")(function* (source: Source, noun: string, outcome: string) {
@@ -78,12 +110,7 @@ export const privateInput = Effect.fn("privateInput")(function* (source: Source,
     return yield* fail(`Pipe the ${noun} to --stdin; interactive input is not supported; ${outcome}`)
   }
   const message = `Could not read the ${noun} (details suppressed); ${outcome}`
-  const input =
-    source === "clipboard"
-      ? yield* capture(clipboardCommand(), message)
-      : windows
-        ? yield* readStdin(message)
-        : yield* capture(ChildProcess.make("cat", [], { stdin: "inherit", stderr: "ignore" }), message)
+  const input = source === "clipboard" ? yield* capture(clipboardCommand(), message) : yield* readStdin(message)
   if (!input.trim()) return yield* fail(`The ${noun} input is empty; ${outcome}`)
   return input
 })
@@ -155,7 +182,7 @@ export const exec = Effect.fn("exec")(
     const authentication = yield* (yield* Credentials).environment
     const child = authentication.OP_SERVICE_ACCOUNT_TOKEN
       ? windows
-        ? // No `env -u` on Windows: a Bun helper drops the token, then runs the command.
+        ? // No `env -u` on Windows: a Node helper drops the token, then runs the command.
           [process.execPath, fileURLToPath(new URL("./without-token.ts", import.meta.url)), ...command]
         : ["env", "-u", "OP_SERVICE_ACCOUNT_TOKEN", ...command]
       : command
@@ -175,4 +202,4 @@ export const exec = Effect.fn("exec")(
   Effect.mapError((error) => (error instanceof Failure ? error : fail("Failed to run 1Password"))),
 )
 
-export * as Op from "./op.js"
+export * as Op from "./op.ts"

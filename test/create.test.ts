@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { join } from "node:path"
-import { credential, itemId, notes, title, url, vaultId } from "./fixtures/create-process.js"
-import { fixture, sandbox } from "./sandbox.js"
+import { credential, itemId, notes, title, url, vaultId } from "./fixtures/create-process.ts"
+import { fixture, sandbox } from "./sandbox.ts"
 
 const destination = ["--title", title, "--vault", "Personal"]
 const ref = `op://${vaultId}/${itemId}/credential`

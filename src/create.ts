@@ -1,5 +1,5 @@
 import { Effect, Redacted, Schema } from "effect"
-import { Op } from "./op.js"
+import { Op } from "./op.ts"
 
 export interface Destination {
   readonly title: string
@@ -132,4 +132,4 @@ export const storeApiCredential = Effect.fn("Create.storeApiCredential")(functio
   return { id: receipt.id, title, vault, kind: "api-credential", field: "credential", ref, verified: true }
 })
 
-export * as Create from "./create.js"
+export * as Create from "./create.ts"

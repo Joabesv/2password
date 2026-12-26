@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { join } from "node:path"
-import { fixture, sandbox } from "./sandbox.js"
+import { fixture, sandbox } from "./sandbox.ts"
 
 const fake = fixture(join(import.meta.dirname, "fixtures/password-process.ts"))
 

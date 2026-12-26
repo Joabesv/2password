@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
-import { sandbox } from "./sandbox.js"
+import { sandbox } from "./sandbox.ts"
 
 const op = `#!/bin/sh
 printf '%s\\n' "$*" >> "$HOME/op.log"

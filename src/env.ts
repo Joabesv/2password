@@ -1,5 +1,5 @@
 import { Console, Effect, FileSystem, Path } from "effect"
-import { Op } from "./op.js"
+import { Op } from "./op.ts"
 
 export interface Assignment {
   readonly name: string
@@ -130,4 +130,4 @@ export const resolveFile = Effect.fn("Env.resolveFile")(function* (file: string,
   )
 })
 
-export * as Env from "./env.js"
+export * as Env from "./env.ts"

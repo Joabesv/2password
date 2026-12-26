@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect"
-import { Op } from "./op.js"
+import { Op } from "./op.ts"
 
 const Item = Schema.Struct({
   id: Op.Id,
@@ -113,4 +113,4 @@ export const password = Effect.fn("Password.password")(function* (options: Optio
   return { ...receipt, changed: true, verified: true }
 })
 
-export * as Password from "./password.js"
+export * as Password from "./password.ts"

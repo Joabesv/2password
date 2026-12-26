@@ -1,6 +1,6 @@
-# 2password
+# 2password (Node.js fork)
 
-A Bun + Effect v4 CLI over 1Password's `op`.
+A Node.js 24+ + Effect v4 CLI over 1Password's `op`. Fork of `kitlangton/2password` ported from Bun to native Node.js TypeScript execution.
 
 ## Purpose
 
@@ -16,17 +16,17 @@ Optimize, in order:
 Not goals: being a vault, being a sandbox (a child given a secret by `run` can do anything with it), or replacing `op` for administration. Keep the interface small: it is the product.
 
 ```sh
-bun install
-bun run check                 # format check, lint, typecheck, tests: what CI runs
-bun run format                # oxfmt
-bun run test                  # never touches real 1Password, clipboard, or Keychain
-bun run bin/2password --help
+pnpm install
+pnpm run check                 # format check, lint, typecheck, tests: what CI runs
+pnpm run format                # oxfmt
+pnpm run test                  # never touches real 1Password, clipboard, or Keychain
+node bin/2password --help
 ```
 
 ## Map
 
 ```
-bin/2password               entry point
+bin/2password               entry point (NodeRuntime + NodeServices)
 src/cli.ts                  command table: flags -> module call -> JSON on stdout; no logic
 src/op.ts                   the subprocess seam: op / json / exec, privateInput, Failure, Credentials
 src/auth.ts                 which credentials op runs with (desktop, env token, Keychain token) and their local storage
@@ -41,8 +41,10 @@ src/password.ts             password compare/update
 src/service-account.ts      service-account setup/connect/status/recover/forget
 src/arguments.ts            keeps arguments after `--` away from the flag parser
 skills/2password/SKILL.md   the agent skill we ship; keep it in sync with the CLI
-test/sandbox.ts             runs the real CLI against fake executables (on Windows via test/shim.ts and Git's sh)
+test/sandbox.ts             runs the real CLI against fake executables (Linux/macOS)
 ```
+
+Source files are executed directly by Node's native TypeScript stripping: every relative import uses a `.ts` extension and only erasable TypeScript syntax is allowed (`tsconfig.json` enforces both).
 
 ## Invariants
 
@@ -61,13 +63,8 @@ These are security properties. Do not weaken them.
 - Put logic in a module function that returns a plain object and fails with `new Op.Failure({ message })`. In `cli.ts`, only parse flags and `print` the result.
 - Test through `sandbox()` with a fake `op` (see `test/fixtures/`). Assert the exact op calls, and assert that fictional sentinel secrets never appear in stdout, stderr, or recorded calls.
 - For a user-facing change, update `skills/2password/SKILL.md`. Update `README.md` only if the quick start changes; keep it short.
-- `bun run test:keychain` is an opt-in test against the real Keychain (macOS) or DPAPI store (Windows), using a disposable item.
+- `pnpm run test:keychain` is an opt-in test against the real Keychain (macOS) or DPAPI store (Windows), using a disposable item.
 
 ## Release
 
-Published to npm as `2password` by `.github/workflows/release.yml` (npm trusted publishing, so no tokens). The skill installs from this repo with `bunx skills add kitlangton/2password`.
-
-```sh
-npm version patch      # or minor; commits and tags vX.Y.Z
-git push --follow-tags # CI checks, publishes, and creates the GitHub release
-```
+This fork is installed from GitHub: `pnpm add -g github:Joabesv/2password`. CI (`.github/workflows/ci.yml`) runs `pnpm run check` on Ubuntu and macOS. There is no npm release workflow in the fork.

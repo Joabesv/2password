@@ -2,11 +2,11 @@
 
 1Password for coding agents. Your agent finds, uses, and saves secrets without ever seeing them, and asks you to approve far less often.
 
-This fork of [`kitlangton/2password`](https://github.com/kitlangton/2password) runs on **Node.js 24+** (native TypeScript stripping and `@effect/platform-node`) instead of Bun.
+This fork of [`kitlangton/2password`](https://github.com/kitlangton/2password) runs on **Node.js 26+** (native TypeScript stripping in a checkout and `@effect/platform-node`) instead of Bun.
 
 ## Install
 
-Requires [Node.js](https://nodejs.org) 24+ and the [1Password CLI](https://developer.1password.com/docs/cli/get-started/).
+Requires [Node.js](https://nodejs.org) 26+ and the [1Password CLI](https://developer.1password.com/docs/cli/get-started/).
 
 ```sh
 pnpm add -g github:Joabesv/2password   # the CLI (or: npm install -g github:Joabesv/2password)

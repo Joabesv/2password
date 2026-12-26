@@ -1,6 +1,6 @@
 # 2password (Node.js fork)
 
-A Node.js 24+ + Effect v4 CLI over 1Password's `op`. Fork of `kitlangton/2password` ported from Bun to native Node.js TypeScript execution.
+A Node.js 26+ + Effect v4 CLI over 1Password's `op`. Fork of `kitlangton/2password` ported from Bun to native Node.js TypeScript stripping.
 
 ## Purpose
 
@@ -44,7 +44,7 @@ skills/2password/SKILL.md   the agent skill we ship; keep it in sync with the CL
 test/sandbox.ts             runs the real CLI against fake executables (Linux/macOS)
 ```
 
-Source files are executed directly by Node's native TypeScript stripping during development: every relative import uses a `.ts` extension and only erasable TypeScript syntax is allowed (`tsconfig.json` enforces both). `pnpm run build` compiles `src/` to `dist/` (and copies `keychain.jxa.js`/`credential.win.ps1`); `dist/` is committed so GitHub installs work without lifecycle scripts and `bin/2password` runs the compiled JS.
+In a checkout, `bin/2password` runs `src/cli.ts` directly through Node 26's native TypeScript stripping: every relative import uses a `.ts` extension and only erasable TypeScript syntax is allowed (`tsconfig.json` enforces both). Installed packages live under `node_modules`, where Node refuses to strip types, so `pnpm run build` compiles `src/` to `dist/` (and copies `keychain.jxa.js`/`credential.win.ps1`). `dist/` is committed so GitHub installs work without lifecycle scripts; `bin/2password` loads `dist/cli.js` when running from `node_modules`.
 
 ## Invariants
 

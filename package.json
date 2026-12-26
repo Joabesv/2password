@@ -1,7 +1,7 @@
 {
   "name": "2password",
   "version": "0.2.0",
-  "description": "1Password for coding agents: find, use, and save secrets without exposing them. Node.js fork.",
+  "description": "1Password for coding agents: find, use, and save secrets without exposing them. Node.js 26+ fork.",
   "keywords": [
     "1password",
     "agents",
@@ -45,13 +45,13 @@
   },
   "devDependencies": {
     "@effect/vitest": "^4.2.2",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.0.0",
     "oxfmt": "^0.71.0",
     "oxlint": "^1.86.0",
     "typescript": "6.0.3",
     "vitest": "^4.1.6"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   }
 }

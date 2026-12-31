@@ -3,6 +3,9 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { fileURLToPath } from "node:url";
 import { Op } from "./op.js";
 const { fail } = Op;
+const linux = process.platform === "linux";
+// Linux needs an extra package, so its errors say what to check.
+const keyringHint = linux ? " (needs an unlocked keyring and the python3-secretstorage package)" : "";
 export const Vault = Schema.Struct({ id: Op.Id, name: Schema.String });
 export const Settings = Schema.Struct({
     name: Schema.String,
@@ -39,7 +42,8 @@ export const make = Effect.fn("Auth.make")(function* (desktop) {
 });
 // One fixed Keychain identity holds the token, via the native Security API (keychain.jxa.js).
 // The token crosses only stdin; it never reaches argv, the settings file, or diagnostics.
-// On Windows the same four operations run against a DPAPI-encrypted file (credential.win.ps1).
+// On Windows the same four operations run against a DPAPI-encrypted file (credential.win.ps1),
+// and on Linux against the Secret Service keyring (credential.linux.py).
 const keychain = (operation, message, token) => {
     const identity = [operation, "dev.kitlangton.2password", "service-account"];
     const options = {
@@ -56,14 +60,16 @@ const keychain = (operation, message, token) => {
             fileURLToPath(new URL("./credential.win.ps1", import.meta.url)),
             ...identity,
         ], options)
-        : ChildProcess.make("osascript", ["-l", "JavaScript", fileURLToPath(new URL("./keychain.jxa.js", import.meta.url)), ...identity], options), message);
+        : linux
+            ? ChildProcess.make("python3", ["-I", fileURLToPath(new URL("./credential.linux.py", import.meta.url)), ...identity], options)
+            : ChildProcess.make("osascript", ["-l", "JavaScript", fileURLToPath(new URL("./keychain.jxa.js", import.meta.url)), ...identity], options), message);
 };
 // Reported by service-account commands so callers can tell where the token lives.
-export const storage = Op.windows ? "windows-dpapi" : "macos-keychain";
-const requireMacOS = (message) => process.platform === "darwin" || Op.windows ? Effect.void : Effect.fail(fail(message));
-export const keychainToken = requireMacOS("Saved service accounts require macOS Keychain; use OP_SERVICE_ACCOUNT_TOKEN on other platforms").pipe(Effect.andThen(keychain("get", "Could not read the saved service-account token; unlock Keychain or use --desktop. Desktop authentication was not attempted")), Effect.map((token) => Redacted.make(token.replace(/\r?\n$/, ""))));
+export const storage = Op.windows ? "windows-dpapi" : linux ? "linux-secret-service" : "macos-keychain";
+const requireStorage = (message) => process.platform === "darwin" || Op.windows || linux ? Effect.void : Effect.fail(fail(message));
+export const keychainToken = requireStorage("Saved service accounts require macOS, Windows, or Linux; use OP_SERVICE_ACCOUNT_TOKEN on other platforms").pipe(Effect.andThen(keychain("get", `Could not read the saved service-account token; unlock Keychain or use --desktop. Desktop authentication was not attempted${keyringHint}`)), Effect.map((token) => Redacted.make(token.replace(/\r?\n$/, ""))));
 export const saveToken = Effect.fn("Auth.saveToken")(function* (token) {
-    yield* requireMacOS("Saving a service account requires macOS Keychain");
+    yield* requireStorage("Saving a service account requires macOS, Windows, or Linux");
     yield* keychain("add", "Keychain storage failed; account creation must not be retried", token);
     if (Redacted.value(yield* keychainToken) !== Redacted.value(token)) {
         return yield* fail("Keychain read-back did not match; account creation must not be retried");
@@ -94,17 +100,17 @@ export const saveSettings = Effect.fn("Auth.saveSettings")(function* (value) {
         .pipe(Effect.andThen(fs.rename(temporary, file)), Effect.ensuring(fs.remove(temporary, { force: true }).pipe(Effect.ignore)));
 }, Effect.mapError(() => fail("The token may be saved in Keychain, but local settings could not be saved; use service-account recover, do not repeat account creation")));
 export const requireEmpty = Effect.gen(function* () {
-    yield* requireMacOS("Service-account setup requires macOS Keychain");
+    yield* requireStorage("Service-account setup requires macOS, Windows, or Linux");
     if (yield* settings)
         return yield* fail("A service account is already configured; inspect it with service-account status before using service-account forget");
-    const result = (yield* keychain("exists", "Could not check Keychain; nothing was created")).trim();
+    const result = (yield* keychain("exists", `Could not check Keychain; nothing was created${keyringHint}`)).trim();
     if (result === "found")
         return yield* fail("A service-account token already exists in Keychain; use service-account recover or forget before setup");
     if (result !== "missing")
         return yield* fail("Could not check Keychain; nothing was created");
 });
 export const forget = Effect.gen(function* () {
-    yield* requireMacOS("Local service-account storage requires macOS Keychain");
+    yield* requireStorage("Local service-account storage requires macOS, Windows, or Linux");
     yield* keychain("remove", "Could not remove the local Keychain token");
     const remaining = (yield* keychain("exists", "Could not verify removal of the local Keychain token")).trim();
     if (remaining !== "missing")

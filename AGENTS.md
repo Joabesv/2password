@@ -32,6 +32,7 @@ src/op.ts                   the subprocess seam: op / json / exec, privateInput,
 src/auth.ts                 which credentials op runs with (desktop, env token, Keychain token) and their local storage
 src/keychain.jxa.js         native Keychain bridge, run through osascript; the token crosses stdin only
 src/credential.win.ps1      Windows counterpart: DPAPI-encrypted token file, run through powershell; stdin/stdout only
+src/credential.linux.py     Linux counterpart: Secret Service keyring through python3-secretstorage; stdin/stdout only
 src/without-token.ts        Windows replacement for `env -u OP_SERVICE_ACCOUNT_TOKEN` in run and env run
 src/discover.ts             find (with near-miss suggestions), inventory, audit
 src/doctor.ts               doctor: versions and setup, never authenticates
@@ -44,7 +45,7 @@ skills/2password/SKILL.md   the agent skill we ship; keep it in sync with the CL
 test/sandbox.ts             runs the real CLI against fake executables (Linux/macOS)
 ```
 
-In a checkout, `bin/2password` runs `src/cli.ts` directly through Node 26's native TypeScript stripping: every relative import uses a `.ts` extension and only erasable TypeScript syntax is allowed (`tsconfig.json` enforces both). Installed packages live under `node_modules`, where Node refuses to strip types, so `pnpm run build` compiles `src/` to `dist/` (and copies `keychain.jxa.js`/`credential.win.ps1`). `dist/` is committed so GitHub installs work without lifecycle scripts; `bin/2password` loads `dist/cli.js` when running from `node_modules`.
+In a checkout, `bin/2password` runs `src/cli.ts` directly through Node 26's native TypeScript stripping: every relative import uses a `.ts` extension and only erasable TypeScript syntax is allowed (`tsconfig.json` enforces both). Installed packages live under `node_modules`, where Node refuses to strip types, so `pnpm run build` compiles `src/` to `dist/` (and copies `keychain.jxa.js`/`credential.win.ps1`/`credential.linux.py`). `dist/` is committed so GitHub installs work without lifecycle scripts; `bin/2password` loads `dist/cli.js` when running from `node_modules`.
 
 ## Invariants
 
@@ -63,7 +64,7 @@ These are security properties. Do not weaken them.
 - Put logic in a module function that returns a plain object and fails with `new Op.Failure({ message })`. In `cli.ts`, only parse flags and `print` the result.
 - Test through `sandbox()` with a fake `op` (see `test/fixtures/`). Assert the exact op calls, and assert that fictional sentinel secrets never appear in stdout, stderr, or recorded calls.
 - For a user-facing change, update `skills/2password/SKILL.md`. Update `README.md` only if the quick start changes; keep it short.
-- `pnpm run test:keychain` is an opt-in test against the real Keychain (macOS) or DPAPI store (Windows), using a disposable item.
+- `pnpm run test:keychain` is an opt-in test against the real Keychain (macOS), DPAPI store (Windows), or Secret Service keyring (Linux), using a disposable item.
 
 ## Release
 

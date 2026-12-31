@@ -68,7 +68,7 @@ The command refuses logins that have passkeys or unnamed imported fields. Use `-
 
 Treat findings as candidates for review. Propose renames or changes, and only make them after the user approves.
 
-## No prompts: service account (macOS, Windows)
+## No prompts: service account (macOS, Windows, Linux)
 
 If the user is tired of approval prompts, suggest a service account. Only set one up when the user asks.
 
@@ -76,12 +76,12 @@ If the user is tired of approval prompts, suggest a service account. Only set on
 2password service-account setup --vault Automation --create-vault --write --save-vault Personal
 ```
 
-After setup, every command authenticates silently with a token stored in macOS Keychain (on Windows, a DPAPI-encrypted file under `%LOCALAPPDATA%`), but it can only reach the Automation vault. On Windows, any process running as the user can decrypt that file, so the vault's narrow scope is the real boundary. Keep the credentials agents use in that vault.
+After setup, every command authenticates silently with a token stored in macOS Keychain (on Windows, a DPAPI-encrypted file under `%LOCALAPPDATA%`; on Linux, the Secret Service keyring, which needs `python3-secretstorage`), but it can only reach the Automation vault. On Windows and Linux, any process running as the user can read the token, so the vault's narrow scope is the real boundary. Keep the credentials agents use in that vault.
 
 - `2password --desktop <command>` uses the normal desktop login, for example to reach other vaults.
-- `service-account status | connect --clipboard | recover | forget`. `forget` removes only this Mac's copy; it doesn't revoke the account.
+- `service-account status | connect --clipboard | recover | forget`. `forget` removes only this computer's copy; it doesn't revoke the account.
 - If setup fails partway, don't rerun it. Run `2password service-account status`.
-- `OP_SERVICE_ACCOUNT_TOKEN` in the environment overrides the saved account (Linux, CI).
+- `OP_SERVICE_ACCOUNT_TOKEN` in the environment overrides the saved account (CI).
 - `run` and `env run` remove the service-account token from the child process's environment.
 
 ## Item conventions

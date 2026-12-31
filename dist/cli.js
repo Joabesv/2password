@@ -81,7 +81,7 @@ const envRun = Command.make("run", { file: Argument.String("file"), command: tra
     process.exitCode = code;
 }))).pipe(Command.withDescription("Run a command from a reference-based env file"));
 const env = Command.make("env").pipe(Command.withDescription("Create, resolve, and use env files"), Command.withSubcommands([envWrite, envResolve, envRun]));
-// Unattended access: a dedicated service account remembered in macOS Keychain or, on Windows, a DPAPI-encrypted file.
+// Unattended access: a dedicated service account remembered in macOS Keychain, a DPAPI-encrypted file on Windows, or the Secret Service keyring on Linux.
 const serviceSetup = Command.make("setup", {
     name: accountName,
     vault: Flag.String("vault").pipe(Flag.withDefault("Automation")),
@@ -90,14 +90,14 @@ const serviceSetup = Command.make("setup", {
     createVault: toggle("create-vault").pipe(Flag.withDescription("Create the automation vault if it does not exist")),
     write: toggle("write").pipe(Flag.withDescription("Allow adding and updating items in the automation vault")),
     expiresIn: optional(Flag.String("expires-in")).pipe(Flag.withDescription("Optional service-account lifetime, e.g. 90d")),
-}, (options) => ServiceAccount.setup(options).pipe(Effect.flatMap(print))).pipe(Command.withDescription("Create an account, back up its token, and remember it in macOS Keychain (DPAPI on Windows) using desktop authentication"));
+}, (options) => ServiceAccount.setup(options).pipe(Effect.flatMap(print))).pipe(Command.withDescription("Create an account, back up its token, and remember it in macOS Keychain (DPAPI on Windows, Secret Service on Linux) using desktop authentication"));
 const serviceConnect = Command.make("connect", { name: accountName, ...sourceFlags }, ({ name, ...flags }) => Effect.gen(function* () {
     yield* print(yield* ServiceAccount.connect(yield* source(flags), name));
 })).pipe(Command.withDescription("Verify and remember an existing service-account token without printing it"));
 const serviceStatus = Command.make("status", {}, () => ServiceAccount.status.pipe(Effect.flatMap(print))).pipe(Command.withDescription("Verify the saved account and list the vaults it can access"));
 const serviceRecover = Command.make("recover", { name: accountName }, ({ name }) => ServiceAccount.recover(name).pipe(Effect.flatMap(print))).pipe(Command.withDescription("Restore local settings from an existing Keychain token without creating an account"));
-const serviceForget = Command.make("forget", {}, () => ServiceAccount.forget.pipe(Effect.flatMap(print))).pipe(Command.withDescription("Remove this Mac's saved token; does not revoke the remote service account"));
-const serviceAccount = Command.make("service-account").pipe(Command.withDescription("Set up and manage unattended 1Password access on this Mac"), Command.withSubcommands([serviceSetup, serviceConnect, serviceStatus, serviceRecover, serviceForget]));
+const serviceForget = Command.make("forget", {}, () => ServiceAccount.forget.pipe(Effect.flatMap(print))).pipe(Command.withDescription("Remove this computer's saved token; does not revoke the remote service account"));
+const serviceAccount = Command.make("service-account").pipe(Command.withDescription("Set up and manage unattended 1Password access on this computer"), Command.withSubcommands([serviceSetup, serviceConnect, serviceStatus, serviceRecover, serviceForget]));
 const root = Command.make("2password").pipe(Command.withDescription("Find, create, and use secrets without exposing them by default"), Command.withSharedFlags({
     desktop: toggle("desktop").pipe(Flag.withDescription("Use desktop authentication instead of the saved or environment service account")),
 }), Command.withSubcommands([find, inventory, audit, create, password, read, run, env, serviceAccount, doctor]), Command.provideEffect(Op.Credentials, ({ desktop }) => Auth.make(desktop)));

@@ -25,7 +25,7 @@ interface Call {
 }
 
 const fixture = async () => {
-  const box = await sandbox({ op: fake, osascript: fake, pbpaste: fake })
+  const box = await sandbox({ op: fake, osascript: fake, python3: fake, pbpaste: fake })
   const directory = box.home
   const settingsFile = join(directory, ".config/2password/service-account.json")
   const settings = async () => JSON.parse(await readFile(settingsFile, "utf8"))
@@ -48,7 +48,7 @@ const fixture = async () => {
   return { directory, settingsFile, settings, run, close: box.close }
 }
 
-describe.skipIf(process.platform !== "darwin" && process.platform !== "win32")("service-account CLI", () => {
+describe("service-account CLI", () => {
   it("sets up, backs up, automatically authenticates, overrides with desktop, and forgets locally", async () => {
     const f = await fixture()
     try {
@@ -60,7 +60,11 @@ describe.skipIf(process.platform !== "darwin" && process.platform !== "win32")("
       assert.strictEqual(setup.code, 0, setup.stderr)
       assert.strictEqual(
         JSON.parse(setup.stdout).storage,
-        process.platform === "win32" ? "windows-dpapi" : "macos-keychain",
+        process.platform === "win32"
+          ? "windows-dpapi"
+          : process.platform === "linux"
+            ? "linux-secret-service"
+            : "macos-keychain",
       )
       const receipt = JSON.parse(setup.stdout)
       assert.strictEqual(receipt.verified, true)

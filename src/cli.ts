@@ -167,7 +167,7 @@ const env = Command.make("env").pipe(
   Command.withSubcommands([envWrite, envResolve, envRun]),
 )
 
-// Unattended access: a dedicated service account remembered in macOS Keychain or, on Windows, a DPAPI-encrypted file.
+// Unattended access: a dedicated service account remembered in macOS Keychain, a DPAPI-encrypted file on Windows, or the Secret Service keyring on Linux.
 
 const serviceSetup = Command.make(
   "setup",
@@ -187,7 +187,7 @@ const serviceSetup = Command.make(
   (options) => ServiceAccount.setup(options).pipe(Effect.flatMap(print)),
 ).pipe(
   Command.withDescription(
-    "Create an account, back up its token, and remember it in macOS Keychain (DPAPI on Windows) using desktop authentication",
+    "Create an account, back up its token, and remember it in macOS Keychain (DPAPI on Windows, Secret Service on Linux) using desktop authentication",
   ),
 )
 
@@ -206,11 +206,11 @@ const serviceRecover = Command.make("recover", { name: accountName }, ({ name })
 ).pipe(Command.withDescription("Restore local settings from an existing Keychain token without creating an account"))
 
 const serviceForget = Command.make("forget", {}, () => ServiceAccount.forget.pipe(Effect.flatMap(print))).pipe(
-  Command.withDescription("Remove this Mac's saved token; does not revoke the remote service account"),
+  Command.withDescription("Remove this computer's saved token; does not revoke the remote service account"),
 )
 
 const serviceAccount = Command.make("service-account").pipe(
-  Command.withDescription("Set up and manage unattended 1Password access on this Mac"),
+  Command.withDescription("Set up and manage unattended 1Password access on this computer"),
   Command.withSubcommands([serviceSetup, serviceConnect, serviceStatus, serviceRecover, serviceForget]),
 )
 
